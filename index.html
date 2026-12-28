@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What is Huffman Coding?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a8d3f0'/%3E%3Ccircle cx='32' cy='20' r='8' fill='%23111827'/%3E%3Ccircle cx='18' cy='44' r='7' fill='%23111827'/%3E%3Ccircle cx='46' cy='44' r='7' fill='%23111827'/%3E%3Cpath d='M27 26 L21 38 M37 26 L43 38' stroke='%23111827' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg: #a8d3f0;
+      --ink: #112233;
+      --ink-muted: #2c4a63;
+      --rule: rgba(17, 34, 51, 0.18);
+      --rule-strong: rgba(17, 34, 51, 0.42);
+      --accent: #112233;
+      --coral: #c93b32;
+      --coral-soft: rgba(201, 59, 50, 0.16);
+      --amber: #9a5b00;
+      --amber-soft: rgba(245, 158, 11, 0.24);
+      --font-display: 'Monoton', cursive;
+      --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 24px 80px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 40px;
+    }
+
+    .dot-mark {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 4px 0;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--ink);
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+      animation: fadeSlide 0.3s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 5.8vw, 3.8rem);
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      max-width: 660px;
+      margin: 0 0 36px;
+    }
+
+    .section {
+      padding: 28px 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .btn-solid {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-solid:hover:not(:disabled) {
+      background: #1e354d;
+      color: var(--bg);
+    }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 5px 13px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      gap: 18px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 4px 0;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--ink);
+    }
+
+    .page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .banana-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .banana-item {
+      min-width: 78px;
+    }
+
+    .banana-char {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .banana-bits {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .banana-item.variable .banana-bits {
+      color: var(--coral);
+    }
+
+    .banana-len {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .mini-summary {
+      padding-top: 14px;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .mini-summary strong {
+      font-family: var(--font-mono);
+    }
+
+    .prefix-code {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-right: 14px;
+    }
+
+    .prefix-bad {
+      color: var(--coral);
+    }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-top: 2px;
+    }
+
+    .step-item h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .freq-bar-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 38px 54px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .freq-bar-track {
+      height: 8px;
+      background: rgba(17, 34, 51, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .freq-bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+
+    .lab-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 10px 0;
+      border: none;
+      border-bottom: 2px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .lab-input::placeholder {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rule-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 8px;
+    }
+
+    .stat-item {
+      padding: 0 16px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .stat-item:first-child {
+      padding-left: 0;
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 18px;
+      }
+      .stat-item:nth-child(2n) {
+        border-right: none;
+      }
+      .stat-item:nth-child(odd) {
+        padding-left: 0;
+      }
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .step-counter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tree-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+
+    svg#tree-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 310px;
+    }
+
+    .tree-edge {
+      stroke: rgba(17, 34, 51, 0.45);
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.16s ease, stroke-width 0.16s ease, opacity 0.16s ease;
+    }
+
+    .tree-edge.highlighted {
+      stroke: var(--coral);
+      stroke-width: 3.5;
+    }
+
+    .tree-edge.dimmed {
+      opacity: 0.2;
+    }
+
+    .edge-badge {
+      fill: var(--bg);
+      stroke: rgba(17, 34, 51, 0.45);
+      stroke-width: 1.5;
+    }
+
+    .edge-badge.highlighted {
+      fill: var(--coral);
+      stroke: var(--coral);
+    }
+
+    .edge-bit {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--ink);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .edge-bit.highlighted {
+      fill: #ffffff;
+    }
+
+    .node-group {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+
+    .node-group.dimmed {
+      opacity: 0.25;
+    }
+
+    .node-leaf {
+      fill: var(--bg);
+      stroke: var(--ink);
+      stroke-width: 2.2;
+    }
+
+    .node-internal {
+      fill: var(--bg);
+      stroke: rgba(17, 34, 51, 0.55);
+      stroke-width: 2;
+    }
+
+    .node-group.highlighted .node-leaf,
+    .node-group.highlighted .node-internal {
+      fill: var(--coral-soft);
+      stroke: var(--coral);
+      stroke-width: 3;
+    }
+
+    .node-group.merged-highlight .node-internal {
+      fill: var(--amber-soft);
+      stroke: var(--amber);
+      stroke-width: 3;
+    }
+
+    .freq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .freq-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 8px 6px 8px 0;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .freq-table td {
+      padding: 8px 6px 8px 0;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+    }
+
+    .freq-row {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .freq-row:hover,
+    .freq-row.highlighted {
+      background: var(--coral-soft);
+    }
+
+    .freq-row.highlighted td {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .mini-bar {
+      width: 64px;
+      height: 6px;
+      background: rgba(17, 34, 51, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    .mini-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+    }
+
+    .bitstring-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      padding: 8px 0;
+      align-items: flex-end;
+    }
+
+    .bit-chunk {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 4px 4px;
+      border-bottom: 2.5px solid var(--ink);
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+
+    .bit-chunk .bits {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .bit-chunk .ch {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .bit-chunk.highlighted {
+      transform: translateY(-2px);
+      border-bottom-color: var(--coral) !important;
+    }
+
+    .bit-chunk.highlighted .bits {
+      color: var(--coral);
+    }
+
+    .bit-chunk.dimmed {
+      opacity: 0.25;
+    }
+
+    .site-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: opacity 0.15s ease;
+    }
+
+    .site-footer a:hover {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="dot-mark" aria-hidden="true"></div>
+      <nav class="nav-tabs" aria-label="Page Navigation">
+        <button class="nav-tab active" data-goto="1" onclick="goToPage(1)">1. How it Works</button>
+        <button class="nav-tab" data-goto="2" onclick="goToPage(2)">2. Algorithm</button>
+        <button class="nav-tab" data-goto="3" onclick="goToPage(3)">3. Sim</button>
+      </nav>
+    </header>
+
+    <main id="page-1" class="page-view active">
+      <h1 class="display-title">HUFFMAN CODING</h1>
+      <p class="lead">
+        Give frequent characters short binary codes and rare characters longer ones—compressing text without losing a single bit.
+      </p>
+
+      <section class="section">
+        <div class="two-col">
+          <div>
+            <h2 class="section-title" style="margin-bottom:8px;">Fixed-Length (ASCII)</h2>
+            <p style="margin:0; font-size:0.94rem; color:var(--ink-muted);">
+              Every character takes exactly <strong>8 bits</strong>, whether it appears once or a thousand times.
+            </p>
+          </div>
+          <div>
+            <h2 class="section-title" style="margin-bottom:8px;">Variable-Length (Huffman)</h2>
+            <p style="margin:0; font-size:0.94rem; color:var(--ink-muted);">
+              Code length matches frequency. Common letters get 1–2 bits; rare letters get longer codes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">BANANA</h2>
+          <div class="toggle-group" role="group" aria-label="Encoding comparison">
+            <button id="toggle-fixed" class="toggle-btn active" onclick="setMiniMode('fixed')">Fixed (8-bit)</button>
+            <button id="toggle-variable" class="toggle-btn" onclick="setMiniMode('variable')">Variable (Huffman)</button>
+          </div>
+        </div>
+        <div class="banana-row" id="banana-blocks"></div>
+        <div class="mini-summary" id="mini-summary"></div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title" style="margin-bottom:8px;">Prefix-Free Property</h2>
+        <p style="margin:0 0 18px; font-size:0.94rem; color:var(--ink-muted);">
+          No character's code can be the start of another character's code, so a stream of <code>0</code>s and <code>1</code>s decodes uniquely with no separators.
+        </p>
+        <div class="two-col">
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--coral); margin-bottom:6px;">
+              Ambiguous
+            </div>
+            <div style="margin-bottom:6px;">
+              <span class="prefix-code prefix-bad">A = 0</span>
+              <span class="prefix-code prefix-bad">B = 01</span>
+            </div>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-muted);">
+              <code>01</code> could mean <strong>B</strong> or <strong>A</strong> followed by <code>1</code>.
+            </p>
+          </div>
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink); margin-bottom:6px;">
+              Unambiguous
+            </div>
+            <div style="margin-bottom:6px;">
+              <span class="prefix-code">A = 0</span>
+              <span class="prefix-code">N = 10</span>
+              <span class="prefix-code">B = 11</span>
+            </div>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-muted);">
+              <code>110100100</code> decodes only one way: <strong>BANANA</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="page-nav">
+        <span></span>
+        <button class="btn btn-solid" onclick="goToPage(2)">Next →</button>
+      </div>
+    </main>
+
+    <main id="page-2" class="page-view">
+      <h1 class="display-title">THE ALGORITHM</h1>
+      <p class="lead">
+        Building an optimal binary tree from the bottom up by repeatedly merging the two least frequent nodes.
+      </p>
+
+      <section class="section">
+        <ol class="step-list">
+          <li class="step-item">
+            <span class="step-num">01</span>
+            <div>
+              <h3>Counting Frequencies</h3>
+              <p>Tally how many times each unique character appears in the text.</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">02</span>
+            <div>
+              <h3>Creating Leaf Nodes</h3>
+              <p>Place each character into a sorted list from lowest frequency to highest.</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">03</span>
+            <div>
+              <h3>Merge the Two Smallest</h3>
+              <p>Combine the two lowest count nodes under a new parent whose count is their sum. Repeat until only one root remains.</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">04</span>
+            <div>
+              <h3>Assigning Bits</h3>
+              <p>Label every left edge <code>0</code> and every right edge <code>1</code>. Read each character's code from root to leaf in this analogy.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">ABRACADABRA</h2>
+          <p class="section-sub">88 bits → <strong>23 bits</strong> (73.9% saved)</p>
+        </div>
+
+        <div class="two-col" style="align-items:center;">
+          <div>
+            <div class="freq-bar-row">
+              <strong>A</strong>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:100%;"></div></div>
+              <span>5</span>
+              <span>0</span>
+            </div>
+            <div class="freq-bar-row">
+              <strong>B</strong>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:40%;"></div></div>
+              <span>2</span>
+              <span>100</span>
+            </div>
+            <div class="freq-bar-row">
+              <strong>R</strong>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:40%;"></div></div>
+              <span>2</span>
+              <span>101</span>
+            </div>
+            <div class="freq-bar-row">
+              <strong>C</strong>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:20%;"></div></div>
+              <span>1</span>
+              <span>110</span>
+            </div>
+            <div class="freq-bar-row" style="margin-bottom:0;">
+              <strong>D</strong>
+              <div class="freq-bar-track"><div class="freq-bar-fill" style="width:20%;"></div></div>
+              <span>1</span>
+              <span>111</span>
+            </div>
+          </div>
+
+          <div style="text-align:center;">
+            <svg viewBox="0 0 320 190" style="width:100%; max-width:300px; height:auto;">
+              <line x1="150" y1="26" x2="72" y2="82" stroke="#112233" stroke-width="2" />
+              <line x1="150" y1="26" x2="215" y2="82" stroke="#112233" stroke-width="2" />
+              <line x1="215" y1="82" x2="165" y2="128" stroke="#112233" stroke-width="2" />
+              <line x1="215" y1="82" x2="262" y2="128" stroke="#112233" stroke-width="2" />
+              <line x1="165" y1="128" x2="140" y2="168" stroke="#112233" stroke-width="1.8" />
+              <line x1="165" y1="128" x2="190" y2="168" stroke="#112233" stroke-width="1.8" />
+              <line x1="262" y1="128" x2="238" y2="168" stroke="#112233" stroke-width="1.8" />
+              <line x1="262" y1="128" x2="288" y2="168" stroke="#112233" stroke-width="1.8" />
+
+              <text x="100" y="48" font-size="11" font-weight="700" fill="#112233">0</text>
+              <text x="192" y="48" font-size="11" font-weight="700" fill="#112233">1</text>
+              <text x="178" y="102" font-size="10" font-weight="700" fill="#112233">0</text>
+              <text x="246" y="102" font-size="10" font-weight="700" fill="#112233">1</text>
+
+              <circle cx="150" cy="26" r="15" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="150" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#112233">11</text>
+
+              <circle cx="72" cy="82" r="18" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="72" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#112233">A:5</text>
+
+              <circle cx="215" cy="82" r="13" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="215" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#112233">6</text>
+
+              <circle cx="165" cy="128" r="12" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="165" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#112233">4</text>
+
+              <circle cx="262" cy="128" r="12" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="262" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#112233">2</text>
+
+              <circle cx="140" cy="168" r="14" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="140" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#112233">B</text>
+
+              <circle cx="190" cy="168" r="14" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="190" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#112233">R</text>
+
+              <circle cx="238" cy="168" r="14" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="238" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#112233">C</text>
+
+              <circle cx="288" cy="168" r="14" fill="#a8d3f0" stroke="#112233" stroke-width="2" />
+              <text x="288" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#112233">D</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage(1)">← Back</button>
+        <button class="btn btn-solid" onclick="goToPage(3)">Next →</button>
+      </div>
+    </main>
+    <main id="page-3" class="page-view">
+      <h1 class="display-title">TRY IT OUT</h1>
+      <p class="lead">
+        Enter your text below to build its Huffman tree step by step. Hover any character to trace its binary path.
+      </p>
+
+      <section class="section" style="border-top:none; padding-top:0;">
+        <input
+          id="lab-input"
+          class="lab-input"
+          type="text"
+          value="Coding is"
+          maxlength="60"
+          placeholder="Input your own text... (ex. this explorable is pretty cool ngl)"
+          autocomplete="on"
+        />
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="Coding is Cool">Coding</button>
+          <button class="preset-btn" data-preset="Banana">Banana</button>
+          <button class="preset-btn" data-preset="She Sells Seashells by the Seashore">SHE SELLS SEASHELLS</button>
+          <button class="preset-btn" data-preset="Hello World">HELLO WORLD</button>
+          <button class="preset-btn" data-preset="Huffman">HUFFMAN</button>
+        </div>
+      </section>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-label">Original Bits</div>
+          <div class="stat-val" id="stat-ascii">88</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Compressed Bits</div>
+          <div class="stat-val" id="stat-huffman">21</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Space Saved</div>
+          <div class="stat-val" id="stat-saved">76.1%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Avg Bits / Char</div>
+          <div class="stat-val" id="stat-avg">1.91</div>
+        </div>
+      </div>
+
+      <section class="section" style="border-top:none;">
+        <div class="section-head">
+          <h2 class="section-title">Huffman Tree</h2>
+          <div class="step-controls">
+            <button class="btn btn-sm" id="btn-reset">Reset</button>
+            <button class="btn btn-sm" id="btn-prev">Prev</button>
+            <button class="btn btn-sm btn-solid" id="btn-play">Play</button>
+            <button class="btn btn-sm" id="btn-next">Next</button>
+          </div>
+        </div>
+        <div class="step-status">
+          <span id="step-desc"></span>
+          <span class="step-counter" id="step-badge"></span>
+        </div>
+        <div class="tree-wrap">
+          <svg id="tree-svg" viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="two-col">
+          <div>
+            <div class="section-head">
+              <h2 class="section-title">Frequency &amp; Codes</h2>
+              <span class="section-sub" id="unique-label"></span>
+            </div>
+            <table class="freq-table">
+              <thead>
+                <tr>
+                  <th>Char</th>
+                  <th>Count</th>
+                  <th>Code</th>
+                </tr>
+              </thead>
+              <tbody id="freq-tbody"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="section-head">
+              <h2 class="section-title">Encoded Bitstring</h2>
+              <span class="section-sub" id="bit-total-label"></span>
+            </div>
+            <div class="bitstring-wrap" id="bitstring-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage(2)">← Back</button>
+        <button class="btn" onclick="goToPage(1)">Back to Start</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      Visit the <a href="https://explorables.hackclub.com/about" target="_blank" rel="noopener noreferrer">Explorables</a> Site * Website By Surya
+    </footer>
+  </div>
+
+  <script>
+    function goToPage(pageNum) {
+      stopPlay();
+      document.querySelectorAll('.page-view').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.goto) === pageNum);
+      });
+      const target = document.getElementById(`page-${pageNum}`);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (pageNum === 3) renderTree();
+    }
+
+    const BANANA_DATA = {
+      fixed: { B: '01000010', A: '01000001', N: '01001110' },
+      variable: { B: '11', A: '0', N: '10' }
+    };
+
+    function setMiniMode(mode) {
+      document.getElementById('toggle-fixed').classList.toggle('active', mode === 'fixed');
+      document.getElementById('toggle-variable').classList.toggle('active', mode === 'variable');
+
+      const wrap = document.getElementById('banana-blocks');
+      wrap.innerHTML = '';
+      let totalBits = 0;
+
+      for (const ch of 'BANANA') {
+        const bits = BANANA_DATA[mode][ch];
+        totalBits += bits.length;
+        const div = document.createElement('div');
+        div.className = 'banana-item' + (mode === 'variable' ? ' variable' : '');
+        div.innerHTML = `
+          <div class="banana-char">${ch}</div>
+          <div class="banana-bits">${bits}</div>
+          <div class="banana-len">${bits.length} bit${bits.length === 1 ? '' : 's'}</div>
+        `;
+        wrap.appendChild(div);
+      }
+
+      const summary = document.getElementById('mini-summary');
+      summary.innerHTML =
+        mode === 'fixed'
+          ? `Total: <strong>${totalBits} bits</strong> (8 bits per character)`
+          : `Total: <strong>${totalBits} bits</strong> — 39 bits saved (81.3% smaller)`;
+    }
+
+    const UNDERLINE_COLORS = [
+      '#112233',
+      '#b45309',
+      '#c93b32',
+      '#0369a1',
+      '#166534',
+      '#5b21b6',
+      '#9a3412',
+      '#334155'
+    ];
+
+    let state = {
+      text: 'MISSISSIPPI',
+      steps: [],
+      currentStep: 0,
+      freqs: [],
+      codes: {},
+      charColors: {},
+      hoveredChar: null,
+      playTimer: null
+    };
+
+    const labInput = document.getElementById('lab-input');
+    const treeSvg = document.getElementById('tree-svg');
+    const freqTbody = document.getElementById('freq-tbody');
+    const bitstringWrap = document.getElementById('bitstring-wrap');
+
+    function formatChar(ch) {
+      if (ch === ' ') return '␣';
+      if (ch === '\n') return '↵';
+      if (ch === '\t') return '⇥';
+      return ch;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cloneNode(node) {
+      if (!node) return null;
+      return {
+        id: node.id,
+        char: node.char,
+        freq: node.freq,
+        left: cloneNode(node.left),
+        right: cloneNode(node.right)
+      };
+    }
+
+    function buildHuffmanSteps(text) {
+      const freqMap = new Map();
+      for (const ch of text) {
+        freqMap.set(ch, (freqMap.get(ch) || 0) + 1);
+      }
+
+      const freqs = Array.from(freqMap.entries())
+        .map(([char, freq]) => ({ char, freq }))
+        .sort((a, b) => b.freq - a.freq || a.char.localeCompare(b.char));
+
+      let nextId = 1;
+      let forest = Array.from(freqMap.entries())
+        .map(([char, freq]) => ({ id: nextId++, char, freq, left: null, right: null }))
+        .sort((a, b) => a.freq - b.freq || a.char.localeCompare(b.char));
+
+      if (forest.length === 0) return { steps: [], freqs: [], codes: {} };
+
+      const steps = [
+        {
+          forest: forest.map(cloneNode),
+          mergedId: null,
+          description:
+            forest.length === 1
+              ? `Single character "${formatChar(forest[0].char)}" assigned code "0".`
+              : `${forest.length} leaf nodes sorted by frequency.`
+        }
+      ];
+
+      while (forest.length > 1) {
+        forest.sort((a, b) => a.freq - b.freq || a.id - b.id);
+        const left = forest.shift();
+        const right = forest.shift();
+        const parent = {
+          id: nextId++,
+          char: null,
+          freq: left.freq + right.freq,
+          left,
+          right
+        };
+        forest.push(parent);
+        forest.sort((a, b) => a.freq - b.freq || a.id - b.id);
+
+        const lLabel = left.char !== null ? `"${formatChar(left.char)}"(${left.freq})` : `(${left.freq})`;
+        const rLabel = right.char !== null ? `"${formatChar(right.char)}"(${right.freq})` : `(${right.freq})`;
+        steps.push({
+          forest: forest.map(cloneNode),
+          mergedId: parent.id,
+          description: `Merged ${lLabel} [0] + ${rLabel} [1] → (${parent.freq})`
+        });
+      }
+
+      const codes = {};
+      const root = forest[0];
+      if (root.char !== null) {
+        codes[root.char] = '0';
+      } else {
+        (function assign(node, prefix) {
+          if (!node) return;
+          if (node.char !== null) {
+            codes[node.char] = prefix;
+            return;
+          }
+          assign(node.left, prefix + '0');
+          assign(node.right, prefix + '1');
+        })(root, '');
+      }
+
+      return { steps, freqs, codes };
+    }
+
+    function getLeavesCount(node) {
+      if (!node) return 0;
+      if (!node.left && !node.right) return 1;
+      return getLeavesCount(node.left) + getLeavesCount(node.right);
+    }
+
+    function getTreeDepth(node) {
+      if (!node) return 0;
+      if (!node.left && !node.right) return 1;
+      return 1 + Math.max(getTreeDepth(node.left), getTreeDepth(node.right));
+    }
+
+    function containsChar(node, ch) {
+      if (!node || ch === null) return false;
+      if (node.char === ch) return true;
+      return containsChar(node.left, ch) || containsChar(node.right, ch);
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function renderTree() {
+      const step = state.steps[state.currentStep];
+      treeSvg.innerHTML = '';
+
+      if (!step || step.forest.length === 0) {
+        treeSvg.setAttribute('viewBox', '0 0 720 220');
+        const msg = createSvgEl('text', {
+          x: 360,
+          y: 110,
+          'text-anchor': 'middle',
+          fill: '#2c4a63',
+          'font-size': 15,
+          'font-weight': 500
+        });
+        msg.textContent = 'Type text above to build a Huffman tree.';
+        treeSvg.appendChild(msg);
+        return;
+      }
+
+      const forest = step.forest;
+      const totalLeaves = forest.reduce((sum, n) => sum + getLeavesCount(n), 0);
+      const maxDepth = Math.max(...forest.map(getTreeDepth), 1);
+
+      const leafGap = Math.max(66, Math.min(96, 660 / Math.max(totalLeaves, 1)));
+      const levelHeight = maxDepth > 4 ? 72 : 82;
+      const padX = 48;
+      const padY = 44;
+
+      const svgWidth = Math.max(700, totalLeaves * leafGap + padX * 2 + (forest.length - 1) * 18);
+      const svgHeight = Math.max(290, maxDepth * levelHeight + padY * 2 - 20);
+      treeSvg.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+
+      const pos = new Map();
+      const usedWidth = totalLeaves * leafGap + (forest.length - 1) * 18;
+      let cursorX = Math.max(padX, (svgWidth - usedWidth) / 2);
+
+      function assignPositions(node, depth) {
+        const y = padY + depth * levelHeight;
+        if (!node.left && !node.right) {
+          const x = cursorX + leafGap / 2;
+          cursorX += leafGap;
+          pos.set(node.id, { x, y });
+          return x;
+        }
+        const leftX = assignPositions(node.left, depth + 1);
+        const rightX = assignPositions(node.right, depth + 1);
+        const x = (leftX + rightX) / 2;
+        pos.set(node.id, { x, y });
+        return x;
+      }
+
+      forest.forEach((root, idx) => {
+        assignPositions(root, 0);
+        if (idx < forest.length - 1) cursorX += 18;
+      });
+
+      const hovered = state.hoveredChar;
+      const edgeGroup = createSvgEl('g');
+      const nodeGroup = createSvgEl('g');
+
+      function drawSubtree(node) {
+        const p = pos.get(node.id);
+        const onPath = containsChar(node, hovered);
+
+        ['left', 'right'].forEach((dir) => {
+          const child = node[dir];
+          if (!child) return;
+          const cp = pos.get(child.id);
+          const childOnPath = containsChar(child, hovered);
+          const bit = dir === 'left' ? '0' : '1';
+
+          edgeGroup.appendChild(
+            createSvgEl('line', {
+              x1: p.x,
+              y1: p.y,
+              x2: cp.x,
+              y2: cp.y,
+              class: 'tree-edge' + (hovered ? (childOnPath ? ' highlighted' : ' dimmed') : '')
+            })
+          );
+
+          const mx = (p.x + cp.x) / 2;
+          const my = (p.y + cp.y) / 2;
+          edgeGroup.appendChild(
+            createSvgEl('circle', {
+              cx: mx,
+              cy: my,
+              r: 9.5,
+              class: 'edge-badge' + (hovered && childOnPath ? ' highlighted' : '')
+            })
+          );
+          const txt = createSvgEl('text', {
+            x: mx,
+            y: my,
+            class: 'edge-bit' + (hovered && childOnPath ? ' highlighted' : '')
+          });
+          txt.textContent = bit;
+          edgeGroup.appendChild(txt);
+
+          drawSubtree(child);
+        });
+
+        const isLeaf = !node.left && !node.right;
+        const isMerged = node.id === step.mergedId;
+        const g = createSvgEl('g', {
+          class:
+            'node-group' +
+            (hovered ? (onPath ? ' highlighted' : ' dimmed') : '') +
+            (isMerged && !hovered ? ' merged-highlight' : '')
+        });
+
+        if (isLeaf) {
+          g.addEventListener('mouseenter', () => setHoveredChar(node.char));
+          g.addEventListener('mouseleave', () => setHoveredChar(null));
+
+          g.appendChild(createSvgEl('circle', { cx: p.x, cy: p.y, r: 23, class: 'node-leaf' }));
+
+          const chTxt = createSvgEl('text', {
+            x: p.x,
+            y: p.y - 4,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            'font-family': 'var(--font-mono)',
+            'font-size': 14,
+            'font-weight': 700,
+            fill: '#112233'
+          });
+          chTxt.textContent = formatChar(node.char);
+          g.appendChild(chTxt);
+
+          const frTxt = createSvgEl('text', {
+            x: p.x,
+            y: p.y + 11,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            'font-size': 10,
+            'font-weight': 600,
+            fill: '#2c4a63'
+          });
+          frTxt.textContent = `${node.freq}`;
+          g.appendChild(frTxt);
+        } else {
+          g.appendChild(createSvgEl('circle', { cx: p.x, cy: p.y, r: 18, class: 'node-internal' }));
+          const sumTxt = createSvgEl('text', {
+            x: p.x,
+            y: p.y,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            'font-family': 'var(--font-mono)',
+            'font-size': 12,
+            'font-weight': 700,
+            fill: '#112233'
+          });
+          sumTxt.textContent = node.freq;
+          g.appendChild(sumTxt);
+        }
+
+        nodeGroup.appendChild(g);
+      }
+
+      forest.forEach(drawSubtree);
+      treeSvg.appendChild(edgeGroup);
+      treeSvg.appendChild(nodeGroup);
+    }
+
+    function updateLab(jumpToFinal = true) {
+      const { steps, freqs, codes } = buildHuffmanSteps(state.text);
+      state.steps = steps;
+      state.freqs = freqs;
+      state.codes = codes;
+      state.charColors = {};
+
+      freqs.forEach((item, idx) => {
+        state.charColors[item.char] = UNDERLINE_COLORS[idx % UNDERLINE_COLORS.length];
+      });
+
+      state.currentStep = jumpToFinal
+        ? Math.max(0, steps.length - 1)
+        : Math.min(state.currentStep, Math.max(0, steps.length - 1));
+
+      renderStats();
+      renderTable();
+      renderBitstring();
+      renderStepControls();
+      renderTree();
+    }
+
+    function renderStats() {
+      const n = state.text.length;
+      const asciiBits = n * 8;
+      let huffmanBits = 0;
+      for (const ch of state.text) {
+        huffmanBits += (state.codes[ch] || '').length;
+      }
+      const savedPct = asciiBits > 0 ? ((asciiBits - huffmanBits) / asciiBits) * 100 : 0;
+      const avg = n > 0 ? (huffmanBits / n).toFixed(2) : '0.00';
+
+      document.getElementById('stat-ascii').textContent = asciiBits;
+      document.getElementById('stat-huffman').textContent = huffmanBits;
+      document.getElementById('stat-saved').textContent = `${savedPct.toFixed(1)}%`;
+      document.getElementById('stat-avg').textContent = avg;
+      document.getElementById('bit-total-label').textContent = `${huffmanBits} bits`;
+    }
+
+    function renderTable() {
+      freqTbody.innerHTML = '';
+      document.getElementById('unique-label').textContent = `${state.freqs.length} unique`;
+
+      if (state.freqs.length === 0) {
+        freqTbody.innerHTML = `<tr><td colspan="3" style="color:var(--ink-muted); padding:12px 0;">None</td></tr>`;
+        return;
+      }
+
+      const maxFreq = state.freqs[0].freq || 1;
+      state.freqs.forEach(({ char, freq }) => {
+        const code = state.codes[char] || '';
+        const pct = Math.round((freq / maxFreq) * 100);
+        const tr = document.createElement('tr');
+        tr.className = 'freq-row' + (state.hoveredChar === char ? ' highlighted' : '');
+        tr.dataset.char = char;
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(formatChar(char))}</strong></td>
+          <td>${freq}<span class="mini-bar"><span style="width:${pct}%"></span></span></td>
+          <td>${code}</td>
+        `;
+        tr.addEventListener('mouseenter', () => setHoveredChar(char));
+        tr.addEventListener('mouseleave', () => setHoveredChar(null));
+        freqTbody.appendChild(tr);
+      });
+    }
+
+    function renderBitstring() {
+      bitstringWrap.innerHTML = '';
+      if (!state.text.length) return;
+
+      for (const ch of state.text) {
+        const code = state.codes[ch] || '';
+        const color = state.charColors[ch] || '#112233';
+        const div = document.createElement('div');
+        div.className = 'bit-chunk';
+        div.dataset.char = ch;
+        div.style.borderBottomColor = color;
+        div.innerHTML = `<span class="bits">${code}</span><span class="ch">${escapeHtml(formatChar(ch))}</span>`;
+        div.addEventListener('mouseenter', () => setHoveredChar(ch));
+        div.addEventListener('mouseleave', () => setHoveredChar(null));
+        bitstringWrap.appendChild(div);
+      }
+    }
+
+    function setHoveredChar(ch) {
+      if (state.hoveredChar === ch) return;
+      state.hoveredChar = ch;
+
+      freqTbody.querySelectorAll('.freq-row').forEach((row) => {
+        row.classList.toggle('highlighted', row.dataset.char === ch);
+      });
+
+      bitstringWrap.querySelectorAll('.bit-chunk').forEach((chunk) => {
+        if (!ch) {
+          chunk.classList.remove('highlighted', 'dimmed');
+        } else if (chunk.dataset.char === ch) {
+          chunk.classList.add('highlighted');
+          chunk.classList.remove('dimmed');
+        } else {
+          chunk.classList.remove('highlighted');
+          chunk.classList.add('dimmed');
+        }
+      });
+
+      renderTree();
+    }
+
+    function renderStepControls() {
+      const total = Math.max(0, state.steps.length - 1);
+      const step = state.steps[state.currentStep];
+      document.getElementById('step-badge').textContent = `Step ${state.currentStep} / ${total}`;
+      document.getElementById('step-desc').textContent = step ? step.description : '';
+
+      document.getElementById('btn-prev').disabled = state.currentStep <= 0;
+      document.getElementById('btn-next').disabled = state.currentStep >= total;
+      document.getElementById('btn-reset').disabled = state.steps.length <= 1;
+      document.getElementById('btn-play').disabled = state.steps.length <= 1;
+    }
+
+    function stopPlay() {
+      if (state.playTimer) {
+        clearInterval(state.playTimer);
+        state.playTimer = null;
+      }
+      const btn = document.getElementById('btn-play');
+      if (btn) btn.textContent = 'Play';
+    }
+
+    function togglePlay() {
+      if (state.playTimer) {
+        stopPlay();
+        return;
+      }
+      const total = state.steps.length - 1;
+      if (total <= 0) return;
+
+      if (state.currentStep >= total) {
+        state.currentStep = 0;
+        renderStepControls();
+        renderTree();
+      }
+
+      document.getElementById('btn-play').textContent = 'Pause';
+      state.playTimer = setInterval(() => {
+        if (state.currentStep >= total) {
+          stopPlay();
+          return;
+        }
+        state.currentStep += 1;
+        renderStepControls();
+        renderTree();
+      }, 1000);
+    }
+
+    labInput.addEventListener('input', () => {
+      stopPlay();
+      state.text = labInput.value;
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === state.text);
+      });
+      updateLab(true);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopPlay();
+        state.text = btn.dataset.preset;
+        labInput.value = state.text;
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateLab(true);
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      stopPlay();
+      state.currentStep = 0;
+      renderStepControls();
+      renderTree();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      stopPlay();
+      if (state.currentStep > 0) {
+        state.currentStep -= 1;
+        renderStepControls();
+        renderTree();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      stopPlay();
+      if (state.currentStep < state.steps.length - 1) {
+        state.currentStep += 1;
+        renderStepControls();
+        renderTree();
+      }
+    });
+
+    document.getElementById('btn-play').addEventListener('click', togglePlay);
+
+    setMiniMode('fixed');
+    updateLab(true);
+  </script>
+</body>
+</html>
